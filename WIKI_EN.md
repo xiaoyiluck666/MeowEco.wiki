@@ -18,6 +18,7 @@ This guide is written for server owners, administrators, and plugin integrators.
 - [Permissions](#permissions)
 - [Migrating from another economy](#migrating-from-another-economy)
 - [Transaction audit](#transaction-audit)
+- [Monetary policy report](#monetary-policy-report)
 - [Vault integration](#vault-integration)
 - [PlaceholderAPI](#placeholderapi)
 - [TrMenu and shop integration](#trmenu-and-shop-integration)
@@ -311,6 +312,18 @@ rich-tax:
 - `destination.type: player` transfers tax to the configured player account.
 - Hidden leaderboard accounts and the reserved username `tax` are excluded from taxable account queries.
 
+## Monetary Policy Report
+
+Use the read-only report to measure the state of each configured currency before tuning policy:
+
+```text
+/meco policy report
+```
+
+The report runs database work asynchronously and shows total supply, circulating balance (total minus frozen funds), visible account count, and wealth concentration held by the richest account (`top1`) and the Top 10 accounts (`top10`). It also prints the configured rich-tax destination and per-currency thresholds/rates.
+
+Use it as a repeatable operating loop: record a baseline, adjust rich tax or another sink/faucet, then compare later reports and `/meco audit export` output. The report is observational only; it never changes balances or configuration. Concentration is a signal for policy review, not a promise that prices will remain fixed.
+
 Example: a player has 150,000 coins, the threshold is 100,000, and the rate is 5%. The taxable amount is 50,000 and the tax is 2,500 coins.
 
 If the collector player cannot be resolved, inspect the startup log before relying on player-destination taxation.
@@ -377,6 +390,7 @@ Frozen money remains part of total balance but is not available for withdrawal, 
 | `/meco precision report` | Report stored precision mismatches without changing balances |
 | `/meco migrate ...` | Preview or apply a balance migration |
 | `/meco audit ...` | View or export audit history |
+| `/meco policy report` | Read-only supply, circulation, concentration, and rich-tax policy report |
 
 `/eco` (alias `/economy`) also provides balance, top, give, take, set, freeze, unfreeze, deduct-frozen, rate, hide, refresh, and related administration routes.
 
