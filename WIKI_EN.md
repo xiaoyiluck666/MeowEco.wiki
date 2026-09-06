@@ -322,6 +322,8 @@ Use the read-only report to measure the state of each configured currency before
 
 The report runs database work asynchronously and shows total supply, circulating balance (total minus frozen funds), visible account count, and wealth concentration held by the richest account (`top1`) and the Top 10 accounts (`top10`). It also prints the configured rich-tax destination and per-currency thresholds/rates.
 
+The report follows `messages.language`: `en_US` uses `plugins/MeowEco/lang/en_US.yml`, while `zh_CN` uses `plugins/MeowEco/lang/zh_CN.yml`. The `policy-report-*`, `policy-status-*`, and `policy-destination-*` keys can be translated, recolored, or reworded like the other plugin messages. Run `/meco reload` after editing them.
+
 Use it as a repeatable operating loop: record a baseline, adjust rich tax or another sink/faucet, then compare later reports and `/meco audit export` output. The report is observational only; it never changes balances or configuration. Concentration is a signal for policy review, not a promise that prices will remain fixed.
 
 Example: a player has 150,000 coins, the threshold is 100,000, and the rate is 5%. The taxable amount is 50,000 and the tax is 2,500 coins.
