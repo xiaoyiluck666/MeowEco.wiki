@@ -244,7 +244,20 @@ Important behavior:
 
 ### Transfer Tax
 
-For `transfer-tax: 0.05`, paying `100 coins` removes 100 from the sender, credits 95 to the receiver, and removes 5 from circulation. The sender's audit row records the full outgoing amount and the receiver's row records the credited amount.
+For `transfer-tax: 0.05`, paying `100 coins` removes 100 from the sender, credits 95 to the receiver, and removes 5 from circulation. Each currency can also define progressive `transfer-tax-tiers` using the same marginal model:
+
+```yaml
+transfer-tax: 0.0
+transfer-tax-tiers:
+  - threshold: 0.0
+    rate: 0.0
+  - threshold: 10000.0
+    rate: 0.01
+  - threshold: 100000.0
+    rate: 0.03
+```
+
+The sender's audit row records the full outgoing amount and the receiver's row records the credited amount.
 
 Transfer tax applies to player payments. It does not automatically apply to admin balance changes or currency exchanges.
 
@@ -290,8 +303,13 @@ rich-tax:
   currencies:
     coins:
       enabled: true
-      threshold: 100000.0
-      rate: 0.05
+      tiers:
+        - threshold: 100000.0
+          rate: 0.02
+        - threshold: 250000.0
+          rate: 0.05
+        - threshold: 1000000.0
+          rate: 0.10
     gems:
       enabled: true
       threshold: 5000.0
@@ -304,8 +322,9 @@ rich-tax:
 ```
 
 - Only currencies listed under `rich-tax.currencies` are considered.
-- Tax is calculated on the amount above `threshold`, not the full balance.
-- `rate` is a fraction: `0.05` means 5%.
+- `tiers` are sorted by threshold and use marginal rates: each rate applies only to the amount inside that tier.
+- For example, a 1,200,000 balance is taxed across the 100,000 / 2%, 250,000 / 5%, and 1,000,000 / 10% ranges instead of applying 10% to the full balance.
+- The legacy `threshold` + `rate` form remains supported; `tiers` takes precedence when present.
 - `start-time` uses the server's local timezone in `HH:mm` format.
 - `interval` accepts seconds, minutes, hours, or days such as `30m`, `6h`, and `1d`; a plain number means minutes.
 - `destination.type: system` removes tax from circulation.

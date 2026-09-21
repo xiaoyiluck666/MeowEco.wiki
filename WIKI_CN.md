@@ -244,7 +244,20 @@ currencies:
 
 ### 转账税
 
-当 `transfer-tax: 0.05` 时，玩家支付 `100 coins` 会从付款人扣除 100，收款人收到 95，剩余 5 从流通中移除。审计中付款方记录完整支出，收款方记录实际入账金额。
+当 `transfer-tax: 0.05` 时，玩家支付 `100 coins` 会从付款人扣除 100，收款人收到 95，剩余 5 从流通中移除。也可以为每种货币配置 `transfer-tax-tiers`，使用与富人税相同的边际分级税率：
+
+```yaml
+transfer-tax: 0.0
+transfer-tax-tiers:
+  - threshold: 0.0
+    rate: 0.0
+  - threshold: 10000.0
+    rate: 0.01
+  - threshold: 100000.0
+    rate: 0.03
+```
+
+审计中付款方记录完整支出，收款方记录实际入账金额。
 
 转账税只应用于玩家支付，不会自动应用于管理员改余额或货币兑换。
 
@@ -290,8 +303,13 @@ rich-tax:
   currencies:
     coins:
       enabled: true
-      threshold: 100000.0
-      rate: 0.05
+      tiers:
+        - threshold: 100000.0
+          rate: 0.02
+        - threshold: 250000.0
+          rate: 0.05
+        - threshold: 1000000.0
+          rate: 0.10
     gems:
       enabled: true
       threshold: 5000.0
@@ -304,8 +322,9 @@ rich-tax:
 ```
 
 - 只有列在 `rich-tax.currencies` 下的货币会参与计算。
-- 只对超过 `threshold` 的部分征税，不是对全部余额征税。
-- `rate` 是比例，`0.05` 表示 5%。
+- `tiers` 按门槛升序排列，使用边际税率：每档税率只作用于本档区间。
+- 例如余额 1,200,000 会分别按 100,000 / 2%、250,000 / 5%、1,000,000 / 10% 三个区间计算，不会将全部余额直接乘以 10%。
+- 旧版 `threshold` + `rate` 配置仍兼容；存在 `tiers` 时优先使用分级税率。
 - `start-time` 使用服务器本地时区，格式为 `HH:mm`。
 - `interval` 支持 `30m`、`6h`、`1d` 等秒/分钟/小时/天写法；纯数字按分钟处理。
 - `destination.type: system` 表示税款从流通中移除。
